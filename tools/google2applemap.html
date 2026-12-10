@@ -1,158 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Google → Apple Maps Converter</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Google to Apple Maps Converter has moved</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0d1117;
-      --text: #e6edf3;
-      --accent: #58a6ff;
-      --muted: #8b949e;
-      --error: #f85149;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, sans-serif;
-      max-width: 700px;
-      margin: 40px auto;
-      padding: 0 20px 60px;
-      line-height: 1.6;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    input, button {
-      width: 100%;
-      padding: 10px;
-      font-size: 1rem;
-      margin-top: 10px;
-      background: #161b22;
-      color: var(--text);
-      border: 1px solid #30363d;
-      border-radius: 6px;
-    }
-    button:hover { background: #21262d; cursor: pointer; }
-    pre {
-      background: #161b22;
-      padding: 12px;
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-    .output { margin-top: 20px; word-break: break-all; }
-    .muted { color: var(--muted); }
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: Canvas; color: CanvasText; }
+    main { max-width: 38rem; padding: 2rem; }
+    a { color: LinkText; }
   </style>
 </head>
 <body>
-  <h2>🗺→🍎 Google Maps → Apple Maps Converter</h2>
-  <p class="muted">
-    Paste your Google Maps link or use
-    <code>?q=&lt;google_link&gt;&amp;mode=api|redirect|ui</code>
-    (<a href="?help">help</a>)
-  </p>
-
-  <input id="googleLink" placeholder="https://www.google.com/maps/..." />
-  <button onclick="convertLink()">Convert</button>
-  <div id="result" class="output"></div>
-
+  <main>
+    <h1>Google to Apple Maps Converter has moved</h1>
+    <p>This application is now part of Cenz Apps.</p>
+    <p><a id="destination" href="https://cenzwong.github.io/apps/google-to-apple-maps/">Continue to Google to Apple Maps Converter</a></p>
+  </main>
   <script>
-    function convertToAppleMap(gmapUrl) {
-      const url = new URL(gmapUrl);
-      let apple = "https://maps.apple.com/?";
-
-      // Prefer !3d...!4d... coordinates
-      const mPrecise = gmapUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-      if (mPrecise) {
-        const [_, lat, lng] = mPrecise;
-        const n = gmapUrl.match(/\/place\/([^/]+)/);
-        const name = n ? decodeURIComponent(n[1].replace(/\+/g, " ")) : "";
-        apple += `ll=${lat},${lng}`;
-        if (name) apple += `&q=${encodeURIComponent(name)}`;
-        return apple;
-      }
-
-      // Fallback: @lat,long
-      const mCenter = gmapUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-      if (mCenter) return apple + `ll=${mCenter[1]},${mCenter[2]}`;
-
-      // Fallback: ?q=
-      if (url.searchParams.has("q"))
-        return apple + `q=${encodeURIComponent(url.searchParams.get("q"))}`;
-
-      // Fallback: /place/
-      if (url.pathname.includes("/place/")) {
-        const place = decodeURIComponent(url.pathname.split("/place/")[1].split("/")[0]);
-        return apple + `q=${encodeURIComponent(place)}`;
-      }
-
-      throw new Error("No recognizable location info in Google Maps URL.");
-    }
-
-    function convertLink() {
-      const input = document.getElementById("googleLink").value.trim();
-      const resultDiv = document.getElementById("result");
-      try {
-        const apple = convertToAppleMap(input);
-        resultDiv.innerHTML = `
-          ✅ <b>Apple Maps link:</b><br>
-          <a href="${apple}" target="_blank">${apple}</a><br><br>
-          <button onclick="navigator.clipboard.writeText('${apple}')">📋 Copy</button>
-        `;
-      } catch (e) {
-        resultDiv.innerHTML = `❌ ${e.message}`;
-      }
-    }
-
-    const p = new URLSearchParams(window.location.search);
-    if (p.has("help")) {
-      document.body.innerHTML = `
-        <h2>📘 Help</h2>
-        <p>This tool converts Google Maps URLs to Apple Maps URLs.</p>
-        <h3>Usage</h3>
-        <pre>?q=&lt;google_link&gt;&amp;mode=ui|api|redirect</pre>
-        <h3>Examples</h3>
-        <ul>
-          <li><b>UI:</b><br>
-            <code>https://cenzwong.github.io/tools/tools/google2applemap.html?q=https://www.google.com/maps?q=Cocoro,+London</code>
-          </li>
-          <li><b>API (plain text):</b><br>
-            <code>https://cenzwong.github.io/tools/tools/google2applemap.html?q=https://www.google.com/maps?q=Cocoro,+London&amp;mode=api</code>
-          </li>
-          <li><b>Redirect:</b><br>
-            <code>https://cenzwong.github.io/tools/tools/google2applemap.html?q=https://www.google.com/maps?q=Cocoro,+London&amp;mode=redirect</code>
-          </li>
-        </ul>
-        <h3>Details</h3>
-        <p>Extracts <code>!3d...!4d...</code>, <code>@lat,long</code>,
-        or <code>?q=</code>/<code>/place/</code> to build an Apple Maps URL.</p>
-        <hr><p><a href="google2applemap.html">← Back</a></p>`;
-    } else {
-      const q = p.get("q");
-      const mode = (p.get("mode") || "ui").toLowerCase();
-      if (q) {
-        try {
-          const apple = convertToAppleMap(q);
-          if (mode === "redirect") {
-            window.location.href = apple;
-          } else if (mode === "api") {
-            // plain-text output for API use
-            document.body.innerHTML =
-              `<pre style="background:none;border:none;padding:0;margin:0;white-space:pre-wrap;">${apple}</pre>`;
-          } else {
-            document.getElementById("googleLink").value = q;
-            document.getElementById("result").innerHTML = `
-              ✅ <b>Apple Maps link:</b><br>
-              <a href="${apple}" target="_blank">${apple}</a><br><br>
-              <button onclick="navigator.clipboard.writeText('${apple}')">📋 Copy</button>
-            `;
-          }
-        } catch (e) {
-          document.body.innerHTML = `<p style="color:var(--error)">❌ ${e.message}</p>`;
-        }
-      }
-    }
+    (() => {
+      const destination = new URL("https://cenzwong.github.io/apps/google-to-apple-maps/");
+      destination.search = window.location.search;
+      destination.hash = window.location.hash;
+      const link = document.getElementById('destination');
+      link.href = destination.href;
+      window.location.replace(destination.href);
+    })();
   </script>
 </body>
 </html>
